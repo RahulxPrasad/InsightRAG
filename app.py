@@ -1,7 +1,6 @@
 import streamlit as st
 import tempfile
 import os
-from pathlib import Path
 from rag_backend import process_pdfs, ask
 
 
@@ -34,78 +33,20 @@ if "uploaded_files_count" not in st.session_state:
 # ─── Custom CSS (Dark Mode) ──────────────────────────────────────────────────
 
 st.markdown("""
-    <style>
-    .stApp {
-        background-color: #1a1a1a;
-    }
-    .main-header {
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #64b5f6;
-        text-align: center;
-        margin-bottom: 0.5rem;
-    }
-    .sub-header {
-        font-size: 1.1rem;
-        color: #b0b0b0;
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-    .chat-message {
-        padding: 1.5rem;
-        border-radius: 0.8rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-    }
-    .user-message {
-        background-color: #1e3a5f;
-        border-left: 4px solid #4a9eff;
-    }
-    .assistant-message {
-        background-color: #2d2d2d;
-        border-left: 4px solid #66bb6a;
-    }
-    .message-role {
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        font-size: 0.9rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    .message-content {
-        line-height: 1.6;
-        color: #e0e0e0;
-    }
-    .stButton>button {
-        width: 100%;
-        border-radius: 0.5rem;
-        font-weight: 600;
-    }
-    .upload-section {
-        background-color: #2d2d2d;
-        padding: 1.5rem;
-        border-radius: 0.8rem;
-        border: 2px dashed #444;
-        margin-bottom: 1rem;
-    }
-    /* Sidebar styling */
-    section[data-testid="stSidebar"] {
-        background-color: #242424;
-    }
-    section[data-testid="stSidebar"] .stMarkdown {
-        color: #e0e0e0;
-    }
-    /* Input fields */
-    .stTextInput>div>div>input {
-        background-color: #2d2d2d;
-        color: #e0e0e0;
-    }
-    /* Info boxes */
-    .stAlert {
-        background-color: #2d2d2d;
-        color: #e0e0e0;
-    }
-    </style>
+<style>
+.main-header {font-size: 2.4rem; font-weight: 600; color: #a8d5ba; text-align: center; letter-spacing: -1px;}
+.sub-header {color: #a7b8ac; text-align: center; margin-bottom: 2rem;}
+.stButton > button {width: 100%; border-radius: 8px; font-weight: 600;}
+[data-testid="stChatMessage"] {border: 1px solid #344a3b; border-radius: 12px; padding: 1rem;}
+.feature-card {background: #1b2820; border: 1px solid #344a3b; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem;}
+.feature-card strong {color: #a8d5ba;}
+.feature-card p {color: #c0cec4; margin: .5rem 0 0;}
+html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {font-family: Inter, "Segoe UI", Arial, sans-serif;}
+.hero-icon {display:flex; justify-content:center; margin-bottom: .8rem;}
+.feature-card svg {display:block; margin-bottom:.65rem;}
+.feature-card strong {font-weight: 500;}
+.green-notice {background:#1b2820; border:1px solid #344a3b; color:#b9d4c2; padding: .9rem 1rem; border-radius:8px;}
+</style>
 """, unsafe_allow_html=True)
 
 
@@ -127,12 +68,12 @@ def save_uploaded_files(uploaded_files):
 
 def process_uploaded_pdfs(uploaded_files):
     """Process PDFs and initialize the RAG chain."""
-    with st.spinner("🔄 Processing PDFs... This may take a moment."):
+    with st.spinner("Processing documents..."):
         file_paths = save_uploaded_files(uploaded_files)
         st.session_state.chain = process_pdfs(file_paths)
         st.session_state.pdfs_processed = True
         st.session_state.uploaded_files_count = len(uploaded_files)
-    st.success(f"✅ Successfully processed {len(uploaded_files)} PDF(s)!")
+    st.success(f"Successfully processed {len(uploaded_files)} PDF(s)!")
 
 
 def clear_conversation():
@@ -153,8 +94,10 @@ def reset_all():
 # ─── Sidebar ──────────────────────────────────────────────────────────────────
 
 with st.sidebar:
-    st.markdown("### 📁 Document Upload")
+    st.markdown("## InsightRAG")
     
+    st.caption("Document intelligence workspace")
+    st.markdown("### Document workspace")
     uploaded_files = st.file_uploader(
         "Upload PDF Documents",
         type=["pdf"],
@@ -165,7 +108,7 @@ with st.sidebar:
     
     if uploaded_files:
         if len(uploaded_files) != st.session_state.uploaded_files_count:
-            if st.button("🚀 Process PDFs", type="primary"):
+            if st.button("Process documents", type="primary"):
                 process_uploaded_pdfs(uploaded_files)
     
     st.markdown("---")
@@ -174,35 +117,31 @@ with st.sidebar:
     if st.session_state.pdfs_processed:
         st.success(f"✓ {st.session_state.uploaded_files_count} PDF(s) loaded")
     else:
-        st.info("📤 Please upload PDF files to begin")
+        st.markdown('<div class="green-notice">Upload PDF files to begin</div>', unsafe_allow_html=True)
     
     st.markdown("---")
     
     # Action buttons
-    st.markdown("### ⚙️ Actions")
+    st.markdown("### Session controls")
     
-    col1, col2 = st.columns(2)
-    with col1:
-        if st.button("🗑️ Clear Chat", disabled=not st.session_state.messages):
-            clear_conversation()
-    
-    with col2:
-        if st.button("🔄 Reset All", disabled=not st.session_state.pdfs_processed):
-            reset_all()
+    if st.button("Clear conversation", disabled=not st.session_state.messages):
+        clear_conversation()
+    if st.button("Reset workspace", disabled=not st.session_state.pdfs_processed):
+        reset_all()
     
     st.markdown("---")
     
     # Instructions
-    st.markdown("### 📖 How to Use")
+    st.markdown("### Quick guide")
     st.markdown("""
     1. **Upload** one or more PDF files
-    2. Click **Process PDFs** button
+    2. Click **Process documents** button
     3. **Ask questions** about the documents
     4. View **answers** based on document content
     """)
     
     st.markdown("---")
-    st.markdown("### ℹ️ About")
+    st.markdown("### Technology")
     st.markdown("""
     This chatbot uses **RAG (Retrieval-Augmented Generation)** 
     to answer questions from your PDF documents.
@@ -215,40 +154,37 @@ with st.sidebar:
 
 # ─── Main Content ─────────────────────────────────────────────────────────────
 
+
+ICONS = {'search': '<path d="M14 2H6a2 2 0 0 0-2 2v6m10-8 6 6v12a2 2 0 0 1-2 2h-6M14 2v6h6"/><circle cx="8" cy="15" r="4"/><path d="m11 18 4 4"/>', 'list': '<path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/>', 'bulb': '<path d="M9 18h6m-5 4h4M8 15a7 7 0 1 1 8 0c-1 1-1 2-1 3H9c0-1 0-2-1-3Z"/>', 'chat': '<path d="M21 11a2 2 0 0 1-2 2h-3l-4 4v-4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M21 16v5l-4-3h-3"/>'}
+
+def line_icon(name, size=24):
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="#A8D5BA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
+
 # Header
-st.markdown('<div class="main-header">🔎InsightRAG</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Unlock insights from your documents with AI</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="hero-icon">{line_icon("search", 42)}</div><div class="main-header">InsightRAG</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-header">Your documents. Deeper insights.</div>', unsafe_allow_html=True)
 
 # Main chat area
 if not st.session_state.pdfs_processed:
-    st.info("👈 Please upload and process PDF files from the sidebar to get started!")
+    cards = [
+        ("search", "Explore documents", "Find relevant information across PDFs."),
+        ("list", "Summarize content", "Understand the main ideas in your files."),
+        ("bulb", "Extract insights", "Discover key details and concepts."),
+        ("chat", "Ask questions", "Get answers grounded in document context."),
+    ]
+    columns = st.columns(2)
+    for i, (icon, title, description) in enumerate(cards):
+        with columns[i % 2]:
+            st.markdown(f'<div class="feature-card">{line_icon(icon)}<strong>{title}</strong><p>{description}</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="green-notice">Upload and process PDF documents using the sidebar to get started.</div>', unsafe_allow_html=True)
 else:
-    # Display chat history
-    if st.session_state.messages:
-        st.markdown("### 💬 Conversation History")
-        
-        for message in st.session_state.messages:
-            role = message["role"]
-            content = message["content"]
-            
-            if role == "user":
-                st.markdown(f"""
-                <div class="chat-message user-message">
-                    <div class="message-role" style="color: #4a9eff;">👤 You</div>
-                    <div class="message-content">{content}</div>
-                </div>
-                """, unsafe_allow_html=True)
-            else:
-                st.markdown(f"""
-                <div class="chat-message assistant-message">
-                    <div class="message-role" style="color: #66bb6a;">🤖 Assistant</div>
-                    <div class="message-content">{content}</div>
-                </div>
-                """, unsafe_allow_html=True)
-    else:
-        st.markdown("### 💬 Start a Conversation")
-        st.info("👇 Type your question below to get started!")
-    
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+    if not st.session_state.messages:
+        st.markdown("### Start a conversation")
+        st.caption("Ask a question about your processed documents.")
+
     # Chat input
     st.markdown("---")
     question = st.chat_input("Ask a question about your documents...", key="chat_input")
@@ -261,7 +197,7 @@ else:
         })
         
         # Get response from RAG chain
-        with st.spinner("🤔 Thinking..."):
+        with st.spinner("Analyzing your documents..."):
             try:
                 # Pass all messages except the current one as history
                 history = st.session_state.messages[:-1]
@@ -281,6 +217,6 @@ else:
                 st.rerun()
                 
             except Exception as e:
-                st.error(f"❌ An error occurred: {str(e)}")
+                st.error(f"An error occurred: {str(e)}")
                 # Remove the user message if there was an error
                 st.session_state.messages.pop()
