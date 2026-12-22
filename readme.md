@@ -11,6 +11,11 @@ InsightRAG is an AI-powered document question-answering application built using 
 - Retrieval-Augmented Generation
 - Conversation history and session management
 - Interactive Streamlit interface
+- Voice Input: Ask questions using your microphone, powered by Groq Whisper.
+- Advanced LLM: Powered by OpenAI GPT-OSS 120B through Groq.
+- Source Citations: Answers include PDF filenames and page references.
+- Optimized Performance: Cached embedding model for faster repeated document processing.
+- Error Handling: Validation for invalid PDFs and documents without readable text.
 
 ## Tech Stack
 
