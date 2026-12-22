@@ -8,8 +8,8 @@ from rag_backend import process_pdfs, ask
 # ─── Page Configuration ───────────────────────────────────────────────────────
 
 st.set_page_config(
-    page_title="DMPC Ordinance Chatbot",
-    page_icon="📚",
+    page_title="InsightRAG",
+    page_icon="🔎",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -156,7 +156,7 @@ with st.sidebar:
     st.markdown("### 📁 Document Upload")
     
     uploaded_files = st.file_uploader(
-        "Upload DMPC Ordinance PDFs",
+        "Upload PDF Documents",
         type=["pdf"],
         accept_multiple_files=True,
         help="Select one or more PDF files to analyze",
@@ -205,7 +205,7 @@ with st.sidebar:
     st.markdown("### ℹ️ About")
     st.markdown("""
     This chatbot uses **RAG (Retrieval-Augmented Generation)** 
-    to answer questions from your DMPC ordinance documents.
+    to answer questions from your PDF documents.
     
     - **Model:** Llama 3.3 70B
     - **Embeddings:** HuggingFace MiniLM
@@ -216,8 +216,8 @@ with st.sidebar:
 # ─── Main Content ─────────────────────────────────────────────────────────────
 
 # Header
-st.markdown('<div class="main-header">📚 DMPC Ordinance Chatbot</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Ask questions about your uploaded ordinance documents</div>', unsafe_allow_html=True)
+st.markdown('<div class="main-header">🔎InsightRAG</div>', unsafe_allow_html=True)
+st.markdown('<div class="sub-header">Unlock insights from your documents with AI</div>', unsafe_allow_html=True)
 
 # Main chat area
 if not st.session_state.pdfs_processed:
