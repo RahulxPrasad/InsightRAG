@@ -1,6 +1,7 @@
 import streamlit as st
 import tempfile
 import os
+from groq import Groq
 from rag_backend import process_pdfs, ask
 
 
@@ -51,6 +52,20 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {font-
 
 
 # ─── Helper Functions ─────────────────────────────────────────────────────────
+
+def transcribe_audio(audio):
+    """Convert recorded audio into text using Groq Whisper."""
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+    transcription = client.audio.transcriptions.create(
+        file=("recording.wav", audio.getvalue()),
+        model="whisper-large-v3-turbo",
+        response_format="json",
+        temperature=0.0
+    )
+
+    return transcription.text.strip()
+
 
 def save_uploaded_files(uploaded_files):
     """Save uploaded PDFs to temp directory and return paths."""
@@ -146,7 +161,7 @@ with st.sidebar:
     This chatbot uses **RAG (Retrieval-Augmented Generation)** 
     to answer questions from your PDF documents.
     
-    - **Model:** Llama 3.3 70B
+    - **Model:** openai/gpt-oss-120b
     - **Embeddings:** HuggingFace MiniLM
     - **Vector Store:** FAISS
     """)
@@ -186,37 +201,62 @@ else:
         st.caption("Ask a question about your processed documents.")
 
     # Chat input
+   
+    # Chat input with voice support
     st.markdown("---")
-    question = st.chat_input("Ask a question about your documents...", key="chat_input")
-    
-    if question:
-        # Add user message to history
-        st.session_state.messages.append({
-            "role": "user",
-            "content": question
-        })
-        
-        # Get response from RAG chain
-        with st.spinner("Analyzing your documents..."):
-            try:
-                # Pass all messages except the current one as history
-                history = st.session_state.messages[:-1]
-                response = ask(
-                    chain=st.session_state.chain,
-                    question=question,
-                    messages=history
-                )
-                
-                # Add assistant response to history
-                st.session_state.messages.append({
-                    "role": "assistant",
-                    "content": response
-                })
-                
-                # Rerun to display the new messages
-                st.rerun()
-                
-            except Exception as e:
-                st.error(f"An error occurred: {str(e)}")
-                # Remove the user message if there was an error
-                st.session_state.messages.pop()
+
+    prompt = st.chat_input(
+        "Ask or speak a question about your documents...",
+        key="chat_input",
+        accept_audio=True
+    )
+
+    question = ""
+
+    if prompt:
+        question = (prompt.text or "").strip()
+
+        # Convert recorded voice into text
+        if prompt.audio is not None:
+            with st.spinner("Transcribing your voice..."):
+                try:
+                    voice_text = transcribe_audio(prompt.audio)
+
+                    if voice_text:
+                        question = f"{question} {voice_text}".strip()
+                    else:
+                        st.warning("No speech detected. Please try again.")
+
+                except Exception as e:
+                    st.error(f"Voice transcription failed: {str(e)}")
+
+        # Process the question
+        if question:
+            st.session_state.messages.append({
+                "role": "user",
+                "content": question
+            })
+
+            with st.chat_message("user"):
+                st.markdown(question)
+
+            with st.spinner("Analyzing your documents..."):
+                try:
+                    history = st.session_state.messages[:-1]
+
+                    response = ask(
+                        chain=st.session_state.chain,
+                        question=question,
+                        messages=history
+                    )
+
+                    st.session_state.messages.append({
+                        "role": "assistant",
+                        "content": response
+                    })
+
+                    st.rerun()
+
+                except Exception as e:
+                    st.error(f"An error occurred: {str(e)}")
+                    st.session_state.messages.pop()

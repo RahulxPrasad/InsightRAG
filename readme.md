@@ -19,7 +19,7 @@ InsightRAG is an AI-powered document question-answering application built using 
 | Language | Python |
 | Frontend | Streamlit |
 | Framework | LangChain |
-| LLM | Llama 3.3 70B |
+| LLM | openai/gpt-oss-120b |
 | Inference | Groq API |
 | Embeddings | Hugging Face all-MiniLM-L6-v2 |
 | Vector Store | FAISS |
@@ -111,4 +111,4 @@ RAG parameters can be adjusted in `rag_backend.py`.
 | Chunk Size | 1000 |
 | Chunk Overlap | 200 |
 | Retrieval Count | 3 |
-| LLM | llama-3.3-70b-versatile |
+| LLM | openai/gpt-oss-120b |

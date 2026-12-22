@@ -1,11 +1,24 @@
-streamlit
+# Frontend
+streamlit>=1.52.0
+
+# LangChain and RAG pipeline
 langchain-core
 langchain-community
 langchain-text-splitters
+
+# PDF processing
 pypdf
+
+# Embeddings
 langchain-huggingface
 sentence-transformers
-langchain-groq
-faiss-cpu
-python-dotenv
 
+# LLM and speech-to-text
+langchain-groq
+groq
+
+# Vector database
+faiss-cpu
+
+# Environment configuration
+python-dotenv
