@@ -1,0 +1,32 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python virtual environments
+venv/
+env/
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# Vector store data
+faiss_index/
+
+# Local testing script
+script.py
+
+# IDE settings
+.vscode/
+.idea/
+
+# Log files
+*.log
+
+# OS-generated files
+.DS_Store
+Thumbs.db
